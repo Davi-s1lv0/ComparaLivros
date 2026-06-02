@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ComparaLivros — O seu Comparador de Preços de Livros</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+ 
+  <header>
+    <div class="logo" onclick="showPage('home')">Compara<span>Livros</span></div>
+    <div class="header-right">
+      <nav>
+        <a onclick="showPage('home')" id="nav-home" class="active">Início</a>
+        <a onclick="showPage('categories')" id="nav-categories">Categorias</a>
+        <a onclick="showPage('popular')" id="nav-popular">Populares</a>
+        <a onclick="showPage('mylist')" id="nav-mylist">Minha Lista <span class="fav-count" id="fav-count" data-count="0">0</span></a>
+      </nav>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          class="search-input"
+          id="search-input"
+          placeholder="Buscar livro..."
+          autocomplete="off"
+          oninput="handleSearch(this.value)"
+        />
+        <button class="search-clear" id="search-clear" onclick="clearSearch()" title="Limpar busca">✕</button>
+      </div>
+      <button id="theme-toggle" class="theme-btn" aria-label="Alternar tema">
+        <span class="icon-moon">🌙</span>
+        <span class="icon-sun">☀️</span>
+      </button>
+    </div>
+  </header>
+ 
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+ 
+  <!-- SEARCH RESULT PAGE -->
+  <div class="page" id="page-search">
+    <div class="page-header">
+      <h2>Resultados para: <span id="search-term-display"></span></h2>
+      <p id="search-result-count"></p>
+    </div>
+    <section class="section">
+      <div id="search-results-grid"></div>
+    </section>
+    <footer>
+      <div class="footer-logo">ComparaLivros</div>
+      <p>© 2026 ComparaLivros · O seu Buscador de Preços de Livros</p>
+    </footer>
+  </div>
+ 
+  <!-- DETAIL MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="closeModal(event)">
+    <div class="modal" id="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-top">
+        <img class="modal-img" id="modal-img" src="" alt=""/>
+        <div class="modal-hero">
+          <button class="modal-close" onclick="closeModalDirect()" aria-label="Fechar">✕</button>
+          <div id="modal-badge-wrap"></div>
+          <div class="modal-genre" id="modal-genre"></div>
+          <div class="modal-title" id="modal-title"></div>
+          <div class="modal-author" id="modal-author"></div>
+          <div class="modal-meta">
+            <div id="modal-stars"></div>
+            <span class="modal-year" id="modal-year"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section-label">Sobre o livro</div>
+        <p class="modal-summary" id="modal-summary"></p>
+        
+        <div class="modal-section-label">Comparação de Preços</div>
+        <div class="modal-price-list" id="modal-prices"></div>
+ 
+        <div class="modal-section-label">Histórico de Preços (Últimos 3 Meses)</div>
+        <div class="price-history-box">
+          <div class="chart-container" id="modal-chart-container"></div>
+        </div>
+ 
+        <div class="modal-section-label">Criar Alerta de Preço</div>
+        <div class="price-alert-box">
+          <p style="font-size: 0.85rem; color: var(--muted); font-weight: 500;">
+            Avise-me por e-mail quando este livro atingir um preço igual ou inferior ao que você deseja!
+          </p>
+          <form class="price-alert-form" id="price-alert-form" onsubmit="handleCreateAlert(event)">
+            <input type="email" class="price-alert-input" id="alert-email" placeholder="Digite seu e-mail" required />
+            <input type="number" step="0.01" class="price-alert-input" id="alert-price" placeholder="Preço alvo R$" required />
+            <button type="submit" class="price-alert-btn">Criar Alerta</button>
+          </form>
+        </div>
+ 
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-tag">✦ Busque Economia</div>
+        <h1>Encontre o melhor<br/>preço para o seu livro</h1>
+        <p class="hero-desc">
+          Pesquise em tempo real em grandes lojas brasileiras e economize de verdade em livros físicos e clássicos literários.
+        </p>
+        
+        <!-- LARGE CENTERED HERO SEARCH -->
+        <div class="hero-search-container">
+          <div class="hero-search-wrap">
+            <span class="hero-search-icon">🔍</span>
+            <input 
+              type="text" 
+              class="hero-search-input" 
+              id="hero-search-input" 
+              placeholder="Digite o título do livro ou autor..."
+              oninput="handleHeroSearch(this.value)"
+            />
+            <button class="hero-search-btn" onclick="triggerHeroSearch()">Buscar</button>
+          </div>
+          <div class="hero-tags">
+            <span class="hero-tag-label">Mais buscados:</span>
+            <span class="hot-tag" onclick="quickSearch('Hábitos Atômicos')">Hábitos Atômicos</span>
+            <span class="hot-tag" onclick="quickSearch('Sapiens')">Sapiens</span>
+            <span class="hot-tag" onclick="quickSearch('Tolkien')">Tolkien</span>
+            <span class="hot-tag" onclick="quickSearch('Dom Casmurro')">Dom Casmurro</span>
+          </div>
+        </div>
+      </div>
+    </section>
+ 
+    <section class="section" id="catalogo">
+      <div class="catalog-header">
+        <h2 class="section-title">Catálogo Completo</h2>
+        <div class="catalog-controls">
+          <div class="control-group">
+            <label for="sort-select">Ordenar por:</label>
+            <select id="sort-select" onchange="handleSort(this.value)">
+              <option value="relevant">Mais Relevantes</option>
+              <option value="price-asc">Menor Preço</option>
+              <option value="price-desc">Maior Preço</option>
+              <option value="stars-desc">Maior Avaliação</option>
+              <option value="title-asc">Título (A-Z)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="catalog-layout">
+        <!-- COLLAPSIBLE/RESPONSIVE FILTERS SIDEBAR -->
+        <aside class="filter-sidebar">
+          <div class="filter-section">
+            <h4>Categorias</h4>
+            <div class="filter-options" id="sidebar-categories"></div>
+          </div>
+          <div class="filter-section">
+            <h4>Faixa de Preço</h4>
+            <div class="price-slider-wrap">
+              <input type="range" id="price-range" min="0" max="150" value="150" oninput="updatePriceRangeLabel(this.value)" onchange="applyFilters()"/>
+              <div class="price-range-labels">
+                <span>R$ 0</span>
+                <span id="price-range-val">Até R$ 150</span>
+              </div>
+            </div>
+          </div>
+          <div class="filter-section">
+            <h4>Lojas Disponíveis</h4>
+            <div class="filter-options">
+              <label class="checkbox-container">
+                <input type="checkbox" class="store-checkbox" value="Amazon" checked onchange="applyFilters()"/> Amazon
+                <span class="checkmark"></span>
+              </label>
+              <label class="checkbox-container">
+                <input type="checkbox" class="store-checkbox" value="Mercado Livre" checked onchange="applyFilters()"/> Mercado Livre
+                <span class="checkmark"></span>
+              </label>
+              <label class="checkbox-container">
+                <input type="checkbox" class="store-checkbox" value="Estante Virtual" checked onchange="applyFilters()"/> Estante Virtual (Usados)
+                <span class="checkmark"></span>
+              </label>
+              <label class="checkbox-container">
+                <input type="checkbox" class="store-checkbox" value="Submarino" checked onchange="applyFilters()"/> Submarino
+                <span class="checkmark"></span>
+              </label>
+            </div>
+          </div>
+        </aside>
+ 
+        <div class="catalog-content">
+          <div class="books-grid" id="home-grid"></div>
+        </div>
+      </div>
+    </section>
+ 
+    <footer>
+      <div class="footer-logo">ComparaLivros</div>
+      <p>© 2026 ComparaLivros · O seu Buscador de Preços de Livros</p>
+    </footer>
+  </div>
+ 
+  <!-- CATEGORIES PAGE -->
+  <div class="page" id="page-categories">
+    <div class="page-header">
+      <h2>Categorias</h2>
+      <p>Explore as melhores ofertas de livros organizadas por gênero</p>
+    </div>
+    <div class="category-filters" id="cat-filters"></div>
+    <div id="categories-content"></div>
+    <footer>
+      <div class="footer-logo">ComparaLivros</div>
+      <p>© 2026 ComparaLivros · O seu Buscador de Preços de Livros</p>
+    </footer>
+  </div>
+ 
+  <!-- POPULAR PAGE -->
+  <div class="page" id="page-popular">
+    <div class="page-header">
+      <h2>Populares</h2>
+      <p>Os livros com as melhores avaliações dos leitores</p>
+    </div>
+    <section class="section">
+      <div class="books-grid" id="popular-grid"></div>
+    </section>
+    <footer>
+      <div class="footer-logo">ComparaLivros</div>
+      <p>© 2026 ComparaLivros · O seu Buscador de Preços de Livros</p>
+    </footer>
+  </div>
+ 
+  <!-- MY LIST PAGE -->
+  <div class="page" id="page-mylist">
+    <div class="page-header">
+      <h2>Minha Lista</h2>
+      <p>Seus livros favoritos monitorados em um só lugar</p>
+    </div>
+    <section class="section">
+      <div id="mylist-content"></div>
+    </section>
+    <footer>
+      <div class="footer-logo">ComparaLivros</div>
+      <p>© 2026 ComparaLivros · O seu Buscador de Preços de Livros</p>
+    </footer>
+  </div>
+ 
+  <script>
+    // ── DATA ──────────────────────────────────────────────────────────────────
+    const BOOKS = [
+      {
+        id: 1, title: 'Dom Casmurro', author: 'Machado de Assis', year: 1899,
+        genre: 'Romance · Literatura Brasileira', category: 'Literatura Brasileira',
+        badge: 'Clássico', stars: 5, review: 'https://www.goodreads.com/book/show/59783.Dom_Casmurro',
+                img: 'https://covers.openlibrary.org/b/isbn/9788520935569-L.jpg',
+        desc: 'A história de Bentinho e Capitu numa das obras mais debatidas da literatura brasileira.',
+        summary: 'Narrado por Bento Santiago — o "Dom Casmurro" do título — o livro reconstrói sua juventude: o amor proibido por Capitu, a pressão da mãe para que se tornasse padre e o casamento que se seguiu. Com o tempo, a desconfiança cresce: Bentinho suspeita que Capitu teve um caso com seu melhor amigo, Escobar. Mas o romance nunca responde à pergunta com clareza — foi Capitu culpada ou tudo se passa na mente ciumenta e distorcida do narrador? É uma das obras mais debatidas da literatura universal, justamente por essa ambiguidade magistral.',
+        prices: [
+          { store: 'Amazon', price: 24.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 29.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 12.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 27.80, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 2, title: 'O Pequeno Príncipe', author: 'Antoine de Saint-Exupéry', year: 1943,
+        genre: 'Fábula · Filosofia', category: 'Filosofia',
+        badge: 'Favorito', stars: 5, review: 'https://www.goodreads.com/book/show/157993.The_Little_Prince',
+                img: 'https://covers.openlibrary.org/b/isbn/9788522031405-L.jpg',
+        desc: 'Uma fábula poética sobre amizade, amor e o que realmente importa na vida.',
+        summary: 'Um aviador que faz um pouso forçado no Saara encontra um menino misterioso vindo de um asteroide distante. Ao longo de conversas encantadoras, o Pequeno Príncipe revela sua vida: sua rosa orgulhosa, suas visitas a planetas habitados por adultos absurdos e sua amizade com uma raposa que lhe ensina o segredo mais precioso: "só se vê bem com o coração; o essencial é invisível aos olhos." Uma fábula filosófica que fala às crianças com a sinceridade que os adultos esqueceram.',
+        prices: [
+          { store: 'Amazon', price: 19.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 24.50, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 9.90, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 22.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 3, title: '1984', author: 'George Orwell', year: 1949,
+        genre: 'Distopia · Ficção Política', category: 'Ficção Científica',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/5470.1984',
+                img: 'https://covers.openlibrary.org/b/isbn/9788535914849-L.jpg',
+        desc: 'Uma distopia assustadoramente atual sobre vigilância, controle e resistência.',
+        summary: 'Na Oceânia totalitária governada pelo Grande Irmão, Winston Smith trabalha no Ministério da Verdade reescrevendo a história. Secretamente, ele odeia o Partido e começa a registrar seus pensamentos proibidos em um diário — um ato punível com a morte. Quando se apaixona por Julia e entra em contato com uma suposta resistência, acredita ter encontrado uma saída. Mas o Partido vê tudo. Uma obra sobre como o poder manipula a linguagem, a memória e a própria realidade.',
+        prices: [
+          { store: 'Amazon', price: 34.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 38.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 16.50, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 33.90, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 4, title: 'O Senhor dos Anéis', author: 'J. R. R. Tolkien', year: 1954,
+        genre: 'Fantasia · Aventura', category: 'Fantasia',
+        badge: 'Épico', stars: 5, review: 'https://www.goodreads.com/book/show/33.The_Lord_of_the_Rings',
+                img: 'https://covers.openlibrary.org/b/isbn/9788595086357-L.jpg',
+        desc: 'A jornada épica pela Terra Média que definiu o gênero fantasia para sempre.',
+        summary: 'O hobbit Frodo Bolseiro herda o Um Anel — um objeto de poder absoluto forjado pelo Senhor das Trevas Sauron. Para destruí-lo, ele deve atravessar a Terra Média até as Fendas da Perdição em Mordor, acompanhado de uma Irmandade de companheiros improváveis. Tolkien criou uma mitologia completa com línguas, histórias e geografias próprias. Uma epopeia sobre amizade, sacrifício e a coragem dos seres aparentemente insignificantes diante do mal.',
+        prices: [
+          { store: 'Amazon', price: 89.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 95.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 45.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 87.50, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 5, title: 'Orgulho e Preconceito', author: 'Jane Austen', year: 1813,
+        genre: 'Romance · Clássico', category: 'Romance',
+        badge: 'Romance', stars: 5, review: 'https://www.goodreads.com/book/show/1885.Pride_and_Prejudice',
+                img: 'https://covers.openlibrary.org/b/isbn/9788580447385-L.jpg',
+        desc: 'A clássica história de amor e mal-entendidos na Inglaterra do século XIX.',
+        summary: 'Elizabeth Bennet, segunda das cinco filhas da família Bennet, conhece o altivo e rico Mr. Darcy em um baile. A antipatia é mútua — ela o acha arrogante; ele a considera abaixo de seu nível. Mas enquanto os equívocos se acumulam e os caracteres se revelam, surgem sentimentos mais profundos. Austen usa a comédia de costumes para dissecar com precisão cirúrgica as hipocrisias da sociedade inglesa e a questão do casamento como único caminho econômico para as mulheres da época.',
+        prices: [
+          { store: 'Amazon', price: 29.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 34.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 14.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 31.90, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 6, title: 'A Metamorfose', author: 'Franz Kafka', year: 1915,
+        genre: 'Ficção · Absurdo', category: 'Ficção',
+        badge: null, stars: 5, review: 'https://www.goodreads.com/book/show/485894.The_Metamorphosis',
+                img: 'https://covers.openlibrary.org/b/isbn/9788535922301-L.jpg',
+        desc: 'A surreal e angstiológica transformação de Gregor Samsa em um inseto gigante.',
+        summary: 'Certa manhã, o caixeiro-viajante Gregor Samsa acorda transformado em um enorme inseto. A família, que dependia financeiramente dele, reage com horror, nojo e gradual indiferença. Enquanto Gregor tenta manter sua humanidade interior, seu corpo o torna cada vez mais estranho ao mundo. Kafka cria uma alegoria brutal sobre alienação, dependência familiar, culpa e a forma como a utilidade define o valor de um ser humano aos olhos dos outros.',
+        prices: [
+          { store: 'Amazon', price: 18.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 22.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 8.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 19.90, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 7, title: 'Crime e Castigo', author: 'Fiódor Dostoiévski', year: 1866,
+        genre: 'Ficção Psicológica', category: 'Ficção',
+        badge: 'Essencial', stars: 5, review: 'https://www.goodreads.com/book/show/7144.Crime_and_Punishment',
+                img: 'https://covers.openlibrary.org/b/isbn/9788572329712-L.jpg',
+        desc: 'O dilema moral e psicológico de um jovem que decide cometer um assassinato.',
+        summary: 'Raskólnikov, um estudante pobre em São Petersburgo, convence-se de que homens superiores têm o direito de transgressão às leis comuns em prol de um bem maior. Para provar sua teoria, ele assassina uma agiota. Mas o ato, em vez de libertá-lo, mergulha-o em uma agonia psicológica devastadora. O detetive Porfiry e a santa Sônia entram em sua vida de formas opostas. Um mergulho profundo na culpa, na redenção e nos limites da razão humana.',
+        prices: [
+          { store: 'Amazon', price: 54.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 59.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 25.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 56.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 8, title: 'Moby Dick', author: 'Herman Melville', year: 1851,
+        genre: 'Aventura · Épico', category: 'Aventura',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/153747.Moby_Dick',
+                img: 'https://covers.openlibrary.org/b/isbn/9788572328241-L.jpg',
+        desc: 'A obsessiva caçada do Capitão Ahab pela lendária baleia branca.',
+        summary: 'Narrado por Ismael, o romance acompanha a tripulação do baleeiro Pequod sob o comando do Capitão Ahab — um homem consumido pela obsessão de vingar a perda de sua perna para a baleia branca Moby Dick. A caçada atravessa oceanos e anos, explorando temas como destino, obsessão, natureza e o confronto do homem com forças que o superam. Melville teceu na narrativa uma enciclopédia da caça às baleias e uma das reflexões mais profundas da literatura sobre a loucura humana.',
+        prices: [
+          { store: 'Amazon', price: 44.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 49.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 18.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 43.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 9, title: 'O Morro dos Ventos Uivantes', author: 'Emily Brontë', year: 1847,
+        genre: 'Romance Gótico', category: 'Romance',
+        badge: null, stars: 5, review: 'https://www.goodreads.com/book/show/6185.Wuthering_Heights',
+                img: 'https://covers.openlibrary.org/b/isbn/9788580447231-L.jpg',
+        desc: 'Uma história de paixão destrutiva e vingança na charneca inglesa.',
+        summary: 'Na sombria charneca inglesa, o órfão Heathcliff é acolhido pela família Earnshaw. Cresce apaixonado por Catherine, mas é tratado como inferior. Humilhado e rejeitado, Heathcliff desaparece por anos — e retorna rico e cheio de ódio, determinado a destruir as duas famílias que o desprezaram. Uma história de amor impossível, rancor transgeneracional e paixão que se recusa a morrer. O romance gótico mais perturbador e emocionalmente brutal da língua inglesa.',
+        prices: [
+          { store: 'Amazon', price: 29.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 35.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 13.90, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 33.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 10, title: 'O Grande Gatsby', author: 'F. Scott Fitzgerald', year: 1925,
+        genre: 'Ficção · Jazz Age', category: 'Ficção',
+        badge: 'Clássico', stars: 4, review: 'https://www.goodreads.com/book/show/4671.The_Great_Gatsby',
+                img: 'https://covers.openlibrary.org/b/isbn/9788563560247-L.jpg',
+        desc: 'Uma crítica ao sonho americano através da vida extravagante de Jay Gatsby.',
+        summary: 'Nick Carraway muda-se para Long Island e torna-se vizinho do misterioso Jay Gatsby, famoso por suas festas extravagantes. Gatsby, na verdade, construiu toda sua fortuna e sua vida pública com um único objetivo: reconquistar Daisy Buchanan, o amor perdido de sua juventude. Fitzgerald usa essa história de obsessão e ilusão para dissecar o Sonho Americano — a crença de que dinheiro e status podem comprar felicidade e apagar o passado.',
+        prices: [
+          { store: 'Amazon', price: 26.50, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 31.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 11.50, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 29.90, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 11, title: 'Drácula', author: 'Bram Stoker', year: 1897,
+        genre: 'Terror Gótico', category: 'Terror',
+        badge: null, stars: 5, review: 'https://www.goodreads.com/book/show/17245.Dracula',
+                img: 'https://covers.openlibrary.org/b/isbn/9788595083752-L.jpg',
+        desc: 'A obra-prima do terror que eternizou a figura do vampiro Conde Drácula.',
+        summary: 'Narrado em formato epistolar — diários, cartas e recortes de jornal — o romance começa com o advogado Jonathan Harker viajando à Transilvânia para tratar negócios com o enigmático Conde Drácula. Ao perceber que é prisioneiro do castelo, o horror se instala. Drácula parte para Londres, espalhando seu mal. Um grupo liderado pelo Professor Van Helsing une-se para caçar e destruir o vampiro. Um clássico do terror gótico que definiu o arquétipo do vampiro para sempre.',
+        prices: [
+          { store: 'Amazon', price: 39.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 44.50, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 19.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 42.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 12, title: 'Frankenstein', author: 'Mary Shelley', year: 1818,
+        genre: 'Ficção Científica · Terror', category: 'Ficção Científica',
+        badge: null, stars: 5, review: 'https://www.goodreads.com/book/show/35031085-frankenstein',
+                img: 'https://covers.openlibrary.org/b/isbn/9788595083745-L.jpg',
+        desc: 'O pioneiro da ficção científica sobre as consequências de brincar de Deus.',
+        summary: 'O jovem cientista Victor Frankenstein, obcecado com os segredos da vida e da morte, cria uma criatura a partir de partes de cadáveres e lhe dá vida. Horrorizado com sua própria criação, ele a abandona. A criatura, sozinha e rejeitada, aprende sobre o mundo e sobre sua própria condição monstruosa — e volta para cobrar seu preço. Shelley escreveu aos 18 anos um dos romances mais profundos sobre responsabilidade científica, rejeição e o que significa ser humano.',
+        prices: [
+          { store: 'Amazon', price: 28.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 34.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 12.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 30.90, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 13, title: 'Alice no País das Maravilhas', author: 'Lewis Carroll', year: 1865,
+        genre: 'Fantasia Infantil', category: 'Fantasia',
+        badge: 'Favorito', stars: 5, review: 'https://www.goodreads.com/book/show/24213.Alice_s_Adventures_in_Wonderland',
+                img: 'https://covers.openlibrary.org/b/isbn/9788582850367-L.jpg',
+        desc: 'Uma jornada nonsense por um mundo imaginário e enigmático.',
+        summary: 'Alice segue um coelho branco de colete pela toca e cai em um mundo onde nada faz sentido — a lógica é virada de cabeça para baixo, os personagens são excêntricos e as regras mudam a todo instante. Ela encontra a Lagarta que fuma, o Gato de Cheshire que some, o Chapeleiro Maluco e a Rainha de Copas que decapita qualquer um. Carroll criou uma obra de humor absurdo que encanta crianças e fascina filósofos e linguistas há mais de 150 anos.',
+        prices: [
+          { store: 'Amazon', price: 21.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 25.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 10.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 24.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 14, title: 'A Divina Comédia', author: 'Dante Alighieri', year: 1320,
+        genre: 'Poesia Épica', category: 'Poesia',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/6656.The_Divine_Comedy',
+                img: 'https://covers.openlibrary.org/b/isbn/9788572326759-L.jpg',
+        desc: 'Uma viagem épica pelo Inferno, Purgatório e Paraíso.',
+        summary: 'Aos 35 anos, Dante se encontra perdido na "selva escura" do pecado. Guiado pelo poeta Virgílio, ele desce ao Inferno (Inferno), onde vê os condenados em tormentos proporcionais aos seus pecados; sobe o Purgatório, onde as almas se purificam; e finalmente alcança o Paraíso, guiado por Beatriz. Uma das maiores obras da literatura ocidental, é ao mesmo tempo uma viagem espiritual, um poema de amor, um tratado político e um monumento à língua italiana.',
+        prices: [
+          { store: 'Amazon', price: 68.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 74.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 32.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 71.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 15, title: 'O Príncipe', author: 'Nicolau Maquiavel', year: 1532,
+        genre: 'Filosofia Política', category: 'Filosofia',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/28862.The_Prince',
+                img: 'https://covers.openlibrary.org/b/isbn/9788525419996-L.jpg',
+        desc: 'O clássico tratado político sobre a conquista e manutenção do poder.',
+        summary: 'Escrito como um manual prático para governantes, Maquiavel abandona os ideais morais da filosofia política tradicional e descreve o poder como ele realmente funciona. Um príncipe deve ser ao mesmo tempo leão e raposa — forte e astuto. É melhor ser temido do que amado, se não se puder ser os dois. A obra chocou a Europa por sua frieza pragmática e inaugurou o pensamento político moderno. O termo "maquiavélico" ainda ressoa como sinônimo de manipulação estratégica.',
+        prices: [
+          { store: 'Amazon', price: 18.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 23.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 9.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 20.90, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 16, title: 'Os Miseráveis', author: 'Victor Hugo', year: 1862,
+        genre: 'Ficção Histórica', category: 'Ficção',
+        badge: 'Épico', stars: 5, review: 'https://www.goodreads.com/book/show/24280.Les_Mis_rables',
+                img: 'https://covers.openlibrary.org/b/isbn/9788525048950-L.jpg',
+        desc: 'Uma monumental história sobre injustiça, redenção e revolução em Paris.',
+        summary: 'Jean Valjean foi condenado a 19 anos de trabalhos forçados por roubar um pão. Ao sair, marcado pela sociedade, tem sua vida transformada por um ato de misericórdia de um bispo. Ele recomeça com identidade falsa, torna-se prefeito e adota a jovem Cosette. Mas o implacável inspetor Javert nunca para de persegui-lo. Hugo entrelaça essa jornada individual com a revolta popular de Paris em 1832, criando um painel monumental sobre pobreza, justiça e a capacidade humana de redenção.',
+        prices: [
+          { store: 'Amazon', price: 79.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 86.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 38.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 81.50, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 17, title: 'A Arte da Guerra', author: 'Sun Tzu', year: -500,
+        genre: 'Estratégia Militar', category: 'Filosofia',
+        badge: null, stars: 5, review: 'https://www.goodreads.com/book/show/10534.The_Art_of_War',
+                img: 'https://covers.openlibrary.org/b/isbn/9788572327428-L.jpg',
+        desc: 'Princípios atemporais de estratégia e tática militar.',
+        summary: 'Escrito na China há mais de 2.500 anos, este tratado em 13 capítulos condensa a sabedoria de Sun Tzu sobre conflito, estratégia e liderança. Seus ensinamentos vão além da guerra: "Conhece teu inimigo e conhece-te a ti mesmo; em cem batalhas nunca estarás em perigo." A obra influenciou generais, empresários, atletas e líderes em todo o mundo. Sua visão estratégica — poupar forças, vencer sem combater, adaptar-se ao terreno — permanece surpreendentemente relevante.',
+        prices: [
+          { store: 'Amazon', price: 15.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 19.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 7.90, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 17.50, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 18, title: 'Os Sertões', author: 'Euclides da Cunha', year: 1902,
+        genre: 'Ensaio Histórico', category: 'Literatura Brasileira',
+        badge: 'História', stars: 5, review: 'https://www.goodreads.com/book/show/1094433.Os_Sert_es',
+                img: 'https://covers.openlibrary.org/b/isbn/9788508118021-L.jpg',
+        desc: 'O relato monumental e doloroso da Guerra de Canudos.',
+        summary: 'Euclides da Cunha acompanhou a última expedição militar contra Canudos — o arraial sertanejo liderado por Antônio Conselheiro que resisteu bravamente ao exército da recém-proclamada República brasileira. O livro é dividido em três partes: A Terra, O Homem e A Luta. É simultaneamente um tratado de geografia, uma análise etnográfica e uma denúncia apaixonada do massacre de uma população pobre e marginalizada. Uma das maiores obras da prosa brasileira.',
+        prices: [
+          { store: 'Amazon', price: 42.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 48.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 18.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 45.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 19, title: 'Memórias Póstumas de Brás Cubas', author: 'Machado de Assis', year: 1881,
+        genre: 'Romance · Realismo', category: 'Literatura Brasileira',
+        badge: 'Clássico', stars: 5, review: 'https://www.goodreads.com/book/show/912486.Mem_rias_P_stumas_de_Br_s_Cubas',
+                img: 'https://covers.openlibrary.org/b/isbn/9788508146741-L.jpg',
+        desc: 'As ironias e desilusões de um defunto autor que revolucionou a literatura.',
+        summary: 'Brás Cubas narra suas memórias de além-túmulo com ironia e desencanto. Foi um homem da elite carioca do século XIX — fútil, oportunista, cheio de projetos que nunca realizou. Sua grande paixão, Virgília, casou-se com outro; sua filosofia, o "Humanitismo" do amigo Quincas Borba, é uma paródia do positivismo. Machado inaugura com este romance o Realismo brasileiro usando um narrador morto para desnudar com crueza a hipocrisia e o egoísmo da sociedade brasileira.',
+        prices: [
+          { store: 'Amazon', price: 23.50, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 28.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 11.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 25.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 20, title: 'A Odisseia', author: 'Homero', year: -800,
+        genre: 'Épico · Mitologia', category: 'Poesia',
+        badge: 'Épico', stars: 5, review: 'https://www.goodreads.com/book/show/1381.The_Odyssey',
+                img: 'https://covers.openlibrary.org/b/isbn/9788525419842-L.jpg',
+        desc: 'A jornada épica de Ulisses de volta a Ítaca após a Guerra de Troia.',
+        summary: 'Após dez anos de guerra em Troia, Ulisses (Odisseu) enfrenta outros dez anos tentando voltar para casa, em Ítaca. No caminho, confronta o Ciclope Polifemo, resiste ao canto das Sereias, desce ao reino dos mortos e enfrenta a cólera de Posêidon. Em casa, sua esposa Penélope aguarda fiel enquanto os pretendentes devoram seus bens. Um dos textos fundadores da civilização ocidental, a Odisseia é ao mesmo tempo um poema de aventura, um hino à inteligência e uma meditação sobre o lar.',
+        prices: [
+          { store: 'Amazon', price: 34.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 39.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 15.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 36.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 21, title: 'Hamlet', author: 'William Shakespeare', year: 1603,
+        genre: 'Tragédia · Teatro', category: 'Romance',
+        badge: 'Clássico', stars: 5, review: 'https://www.goodreads.com/book/show/1420.Hamlet',
+                img: 'https://covers.openlibrary.org/b/isbn/9788525418197-L.jpg',
+        desc: 'Ser ou não ser — o príncipe da Dinamarca diante da vingança, da loucura e da morte.',
+        summary: 'O fantasma do rei da Dinamarca revela ao príncipe Hamlet que foi assassinado pelo próprio irmão, Cláudio, que agora ocupa o trono e se casou com a rainha Gertrudes. Hamlet mergulha em paralisia, fingimento e dúvida existencial enquanto planeja a vingança. Ao redor dele, o ciúme, a traição e a morte se multiplicam. "Ser ou não ser" é a pergunta mais famosa da literatura — e a peça inteira é uma meditação sobre ação, moral, mortalidade e o peso do pensamento sobre a ação.',
+        prices: [
+          { store: 'Amazon', price: 19.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 24.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 9.90, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 21.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 22, title: 'Dom Quixote', author: 'Miguel de Cervantes', year: 1605,
+        genre: 'Romance · Sátira', category: 'Ficção',
+        badge: 'Épico', stars: 5, review: 'https://www.goodreads.com/book/show/3836.Don_Quixote',
+                img: 'https://covers.openlibrary.org/b/isbn/9788508097944-L.jpg',
+        desc: 'As aventuras delirantes do cavaleiro andante que confundia moinhos de vento com gigantes.',
+        summary: 'Alonso Quijano, um fidalgo de meia idade que leu romances de cavalaria demais, perde o juízo e acredita ser um cavaleiro andante. Renomeia-se Dom Quixote de La Mancha, recruta o camponês Sancho Pança como escudeiro e parte em busca de aventuras — atacando moinhos de vento que confunde com gigantes, libertando prisioneiros que julgava cativos injustos. Considerado o primeiro romance moderno, é uma obra sobre idealismo versus realidade, loucura e a força das histórias que contamos a nós mesmos.',
+        prices: [
+          { store: 'Amazon', price: 49.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 54.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 22.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 48.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 23, title: 'Admirável Mundo Novo', author: 'Aldous Huxley', year: 1932,
+        genre: 'Distopia · Ficção Científica', category: 'Ficção Científica',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/5129.Brave_New_World',
+                img: 'https://covers.openlibrary.org/b/isbn/9788501113948-L.jpg',
+        desc: 'Uma sociedade futurista onde a felicidade é imposta e a liberdade é proibida.',
+        summary: 'No ano 632 d.F. (depois de Ford), a humanidade é produzida em laboratório, condicionada desde o embrião para sua casta e mantida feliz por uma droga chamada Soma. Bernard Marx sente que algo está errado, mas apenas quando conhece o "Selvagem" John — criado fora desse sistema — é que o conflito entre liberdade e estabilidade explode. Uma distopia oposta a 1984: não o controle pelo medo, mas pelo prazer. Huxley anteviu a sociedade do consumo com assustadora precisão.',
+        prices: [
+          { store: 'Amazon', price: 36.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 41.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 18.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 34.50, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 24, title: 'Walden', author: 'Henry David Thoreau', year: 1854,
+        genre: 'Filosofia · Natureza', category: 'Filosofia',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/16902.Walden',
+                img: 'https://covers.openlibrary.org/b/isbn/9788582850343-L.jpg',
+        desc: 'Dois anos de vida simples e contemplativa às margens do lago Walden.',
+        summary: 'Em 1845, Thoreau construiu com as próprias mãos uma cabana às margens do lago Walden, em Massachusetts, e viveu lá por dois anos e dois meses — cultivando seu alimento, lendo, escrevendo e observando a natureza. O livro é o relato dessa experiência: uma crítica radical ao consumismo e à vida apressada, e um hino à simplicidade voluntária, à desobediência civil e à importância de viver deliberadamente. Texto fundador do ambientalismo e do pensamento libertário americano.',
+        prices: [
+          { store: 'Amazon', price: 34.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 39.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 15.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 33.90, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 25, title: 'O Coração das Trevas', author: 'Joseph Conrad', year: 1899,
+        genre: 'Ficção · Aventura', category: 'Aventura',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/4900.Heart_of_Darkness',
+                img: 'https://covers.openlibrary.org/b/isbn/9788535911473-L.jpg',
+        desc: 'Uma viagem pelo rio Congo que expõe o horror da colonização e a escuridão humana.',
+        summary: 'Marlow, um marinheiro, narra sua viagem como capitão de um barco a vapor pelo rio Congo para buscar Kurtz, um agente comercial lendário e misterioso. Quanto mais avança pela selva, mais o horror da exploração colonial se revela. Kurtz, que chegou à África com ideais civilizatórios, tornou-se um semideus sanguinário para os nativos. As suas últimas palavras — "O horror! O horror!" — ressoam como julgamento de toda a empresa colonial e da própria natureza humana.',
+        prices: [
+          { store: 'Amazon', price: 22.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 27.50, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 9.90, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 23.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 26, title: 'O Livro dos Cinco Anéis', author: 'Miyamoto Musashi', year: 1645,
+        genre: 'Filosofia · Estratégia', category: 'Filosofia',
+        badge: null, stars: 5, review: 'https://www.goodreads.com/book/show/867247.A_Book_of_Five_Rings',
+                img: 'https://covers.openlibrary.org/b/isbn/9788574482026-L.jpg',
+        desc: 'O tratado definitivo sobre estratégia, combate e a mentalidade do guerreiro.',
+        summary: 'Escrito por Miyamoto Musashi — o samurai japonês mais famoso, invicto em mais de 60 duelos — às vésperas de sua morte, o livro está dividido em cinco livros (Terra, Água, Fogo, Vento e Vazio), cada um tratando de aspectos da estratégia marcial e mental. Musashi ensina que a verdadeira maestria não está na força, mas na adaptação, na percepção e no vazio interior. Leitura obrigatória para artes marciais, negócios e liderança, é um dos textos mais densos e poéticos sobre a mente do guerreiro.',
+        prices: [
+          { store: 'Amazon', price: 25.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 29.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 12.50, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 26.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 27, title: 'Cem Anos de Solidão', author: 'Gabriel García Márquez', year: 1967,
+        genre: 'Realismo Mágico', category: 'Realismo Mágico',
+        badge: 'Favorito', stars: 5, review: 'https://www.goodreads.com/book/show/320.One_Hundred_Years_of_Solitude',
+                img: 'https://covers.openlibrary.org/b/isbn/9788501012074-L.jpg',
+        desc: 'A saga épica da família Buendía e do mítico vilarejo de Macondo.',
+        summary: 'Durante cem anos, seis gerações da família Buendía vivem, amam, guerreiam e morrem no vilarejo imaginário de Macondo — fundado por José Arcadio Buendía em algum lugar da Colômbia. Chuvas de borboletas amarelas, uma mulher que sobe ao céu enquanto estende roupa, um fantasma que assombra a casa: o sobrenatural e o cotidiano se misturam sem distinção. Vencedor do Nobel, García Márquez criou a obra definitiva do realismo mágico latino-americano — e uma das maiores novelas do século XX.',
+        prices: [
+          { store: 'Amazon', price: 59.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 65.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 28.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 61.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 28, title: 'O Idiota', author: 'Fiódor Dostoiévski', year: 1869,
+        genre: 'Ficção Psicológica', category: 'Ficção',
+        badge: null, stars: 5, review: 'https://www.goodreads.com/book/show/12505.The_Idiot',
+                img: 'https://covers.openlibrary.org/b/isbn/9788573262278-L.jpg',
+        desc: 'O príncipe Míchkin, um homem puro e bondoso, em colisão com uma sociedade corrupta.',
+        summary: 'O príncipe Míchkin retorna à Rússia após anos num sanatório suíço, curado de epilepsia mas preservando uma bondade e inocência quase sobre-humanas. A sociedade petersburguesa — cínica, interesseira e violenta — não sabe o que fazer com alguém genuinamente bom. Dostoiévski queria retratar "um homem positivamente belo" e mostrar o que acontece quando tal ser entra em contato com o mundo real. O resultado é uma tragédia devastadora sobre a incompatibilidade entre pureza e o mundo como ele é.',
+        prices: [
+          { store: 'Amazon', price: 58.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 63.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 27.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 59.90, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 29, title: 'Fahrenheit 451', author: 'Ray Bradbury', year: 1953,
+        genre: 'Distopia · Ficção Científica', category: 'Ficção Científica',
+        badge: null, stars: 5, review: 'https://www.goodreads.com/book/show/17470674-fahrenheit-451',
+                img: 'https://covers.openlibrary.org/b/isbn/9788525052247-L.jpg',
+        desc: 'Um futuro onde livros são proibidos e queimados — e um bombeiro começa a questionar tudo.',
+        summary: 'Guy Montag é bombeiro — mas nesse futuro, os bombeiros não apagam incêndios, eles os iniciam, queimando livros que foram banidos pelo Estado. Montag nunca questionou sua função até conhecer Clarisse, uma jovem que o faz ver a vacuidade de sua vida. Quando descobre que sua própria esposa o delataria, ele foge para se juntar a um grupo de proscritos que memorizam livros para preservá-los. Bradbury escreveu um hino à literatura e ao pensamento independente em uma época em que a televisão começava a dominar a cultura.',
+        prices: [
+          { store: 'Amazon', price: 32.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 36.80, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 15.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 34.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 30, title: 'Retrato do Artista Quando Jovem', author: 'James Joyce', year: 1916,
+        genre: 'Ficção · Bildungsroman', category: 'Ficção',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/7588.A_Portrait_of_the_Artist_as_a_Young_Man',
+                img: 'https://covers.openlibrary.org/b/isbn/9788535905595-L.jpg',
+        desc: 'A formação intelectual e espiritual de Stephen Dedalus na Irlanda do início do século XX.',
+        summary: 'Acompanhamos Stephen Dedalus desde a infância, passando pelos internatos católicos, as crises de fé, as tentações da carne e as ambições artísticas, até sua decisão de abandonar a Irlanda, a família e a Igreja para se tornar um artista livre. Joyce usa um estilo que evolui com o personagem — simples e sensorial na infância, complexo e filosófico na maturidade. Um romance de formação seminal, precursor do Ulisses, sobre o nascimento doloroso da consciência artística.',
+        prices: [
+          { store: 'Amazon', price: 35.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 39.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 16.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 37.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      // ── NEW BOOKS (31 - 48) ───────────────────────────────────────────────────
+      {
+        id: 31, title: 'Hábitos Atômicos', author: 'James Clear', year: 2018,
+        genre: 'Autoajuda · Desenvolvimento Pessoal', category: 'Desenvolvimento Pessoal',
+        badge: 'Best-Seller', stars: 5, review: 'https://www.goodreads.com/book/show/40121378-atomic-habits',
+                img: 'https://covers.openlibrary.org/b/isbn/9788550807577-L.jpg',
+        desc: 'Um guia prático e científico para criar bons hábitos e abandonar os ruins.',
+        summary: 'James Clear, um dos principais especialistas mundiais em criação de hábitos, apresenta um método eficaz baseado em biologia, psicologia e neurociência. Ele revela estratégias práticas que ensinam como pequenas mudanças diárias podem produzir resultados que transformarão sua vida pessoal e profissional. Descubra o segredo de mudar 1% todos os dias.',
+        prices: [
+          { store: 'Amazon', price: 39.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 44.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 25.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 41.50, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 32, title: 'Sapiens: Uma Breve História da Humanidade', author: 'Yuval Noah Harari', year: 2011,
+        genre: 'História · Divulgação Científica', category: 'História',
+        badge: 'Essencial', stars: 5, review: 'https://www.goodreads.com/book/show/23692271-sapiens',
+                img: 'https://covers.openlibrary.org/b/isbn/9788582850381-L.jpg',
+        desc: 'A fascinante saga da evolução humana, da idade da pedra ao futuro tecnológico.',
+        summary: 'O historiador Yuval Noah Harari reconstrói a história da nossa espécie sob uma perspectiva inovadora. Ele explica como o Homo sapiens conseguiu dominar o planeta através de sua incrível capacidade de criar mitos e ficções compartilhadas, como a religião, o dinheiro, os direitos humanos e os estados nacionais. Um dos ensaios mais influentes e aclamados deste século.',
+        prices: [
+          { store: 'Amazon', price: 59.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 63.50, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 32.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 58.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 33, title: 'Pai Rico, Pai Pobre', author: 'Robert Kiyosaki', year: 1997,
+        genre: 'Finanças · Desenvolvimento Pessoal', category: 'Finanças',
+        badge: 'Best-Seller', stars: 4, review: 'https://www.goodreads.com/book/show/69571.Rich_Dad_Poor_Dad',
+                img: 'https://covers.openlibrary.org/b/isbn/9788550801483-L.jpg',
+        desc: 'O livro de finanças pessoais número 1 do mundo que desconstrói mitos sobre dinheiro.',
+        summary: 'A principal mensagem de Robert Kiyosaki é que a escola tradicional não nos prepara financeiramente. Através das lições que aprendeu com seu próprio pai (o "Pai Pobre", altamente instruído mas financeiramente instável) e com o pai de seu amigo (o "Pai Rico", sem estudos formais mas multimilionário), o autor explica a diferença entre ativos e passivos e como fazer o dinheiro trabalhar por você.',
+        prices: [
+          { store: 'Amazon', price: 31.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 36.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 18.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 33.50, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 34, title: 'O Homem Mais Rico da Babilônia', author: 'George S. Clason', year: 1926,
+        genre: 'Finanças · Clássico', category: 'Finanças',
+        badge: 'Recomendado', stars: 5, review: 'https://www.goodreads.com/book/show/1052.The_Richest_Man_in_Babylon',
+                img: 'https://covers.openlibrary.org/b/isbn/9788595081536-L.jpg',
+        desc: 'Parábolas antigas da Babilônia com lições atemporais sobre sucesso financeiro.',
+        summary: 'Baseado nos segredos de sucesso dos antigos babilônios — habitantes da cidade mais rica do mundo em sua época —, George S. Clason ensina como evitar a falta de dinheiro, controlar os gastos, multiplicar a riqueza e garantir o futuro financeiro. Escrito de forma poética e simples, o livro traz regras atemporais indispensáveis como "pague a si mesmo primeiro".',
+        prices: [
+          { store: 'Amazon', price: 21.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 25.50, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 10.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 23.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 35, title: 'O Poder do Hábito', author: 'Charles Duhigg', year: 2012,
+        genre: 'Psicologia · Produtividade', category: 'Desenvolvimento Pessoal',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/12609433-the-power-of-habit',
+                img: 'https://covers.openlibrary.org/b/isbn/9788539004119-L.jpg',
+        desc: 'Como compreender a ciência por trás de nossas rotinas e transformá-las.',
+        summary: ' Charles Duhigg, repórter investigativo do New York Times, investiga os mecanismos neurológicos da formação de hábitos. Explicando o conceito do "loop do hábito" (deixa, rotina e recompensa), ele demonstra como indústrias, esportistas e pessoas normais conseguiram alcançar o sucesso mudando padrões automáticos de comportamento.',
+        prices: [
+          { store: 'Amazon', price: 47.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 53.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 26.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 49.90, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 36, title: 'A Sutil Arte de Ligar o F*da-se', author: 'Mark Manson', year: 2016,
+        genre: 'Autoajuda · Filosofia Prática', category: 'Desenvolvimento Pessoal',
+        badge: 'Best-Seller', stars: 4, review: 'https://www.goodreads.com/book/show/30555488-the-subtle-art-of-not-giving-a-f-ck',
+                img: 'https://covers.openlibrary.org/b/isbn/9788551002490-L.jpg',
+        desc: 'Uma abordagem realista e provocativa para viver uma vida com mais propósito.',
+        summary: 'Mark Manson propõe um banho de realidade: a vida tem problemas e a busca incansável por uma positividade constante é uma armadilha. Em vez de tentar ser feliz o tempo todo, ele nos convida a aceitar nossas limitações e a escolher pelo que realmente vale a pena sofrer, ensinando a focar no que é verdadeiramente essencial.',
+        prices: [
+          { store: 'Amazon', price: 29.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 34.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 15.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 31.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 37, title: 'O Hobbit', author: 'J. R. R. Tolkien', year: 1937,
+        genre: 'Fantasia · Aventura', category: 'Fantasia',
+        badge: 'Favorito', stars: 5, review: 'https://www.goodreads.com/book/show/5907.The_Hobbit',
+                img: 'https://covers.openlibrary.org/b/isbn/9788595086364-L.jpg',
+        desc: 'A clássica e encantadora jornada de Bilbo Bolseiro antes de O Senhor dos Anéis.',
+        summary: 'Bilbo Bolseiro é um hobbit pacato que preza por sua vida confortável e sem sobressaltos. Tudo muda quando o mago Gandalf e treze anões barulhentos surgem em sua porta para recrutá-lo em uma missão perigosa: recuperar o tesouro dos Anões das garras do terrível dragão Smaug. Um marco fundamental na história da literatura de fantasia.',
+        prices: [
+          { store: 'Amazon', price: 39.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 44.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 20.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 38.50, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 38, title: 'Harry Potter e a Pedra Filosofal', author: 'J. K. Rowling', year: 1997,
+        genre: 'Fantasia · Aventura', category: 'Fantasia',
+        badge: 'Best-Seller', stars: 5, review: 'https://www.goodreads.com/book/show/3.Harry_Potter_and_the_Sorcerer_s_Stone',
+                img: 'https://covers.openlibrary.org/b/isbn/9788532511010-L.jpg',
+        desc: 'O início da saga do menino órfão que descobre ser um grande bruxo.',
+        summary: 'Harry Potter vive infeliz com os tios Dursley até descobrir no seu décimo primeiro aniversário que é um bruxo. Ele é convidado a estudar na Escola de Magia e Bruxaria de Hogwarts, onde faz grandes amigos (Rony e Hermione), descobre o esporte Quadribol e confronta as forças das trevas ligadas ao terrível bruxo Voldemort.',
+        prices: [
+          { store: 'Amazon', price: 34.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 39.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 18.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 36.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 39, title: 'O Alquimista', author: 'Paulo Coelho', year: 1988,
+        genre: 'Ficção · Filosofia', category: 'Ficção',
+        badge: 'Clássico', stars: 4, review: 'https://www.goodreads.com/book/show/865.The_Alchemist',
+                img: 'https://covers.openlibrary.org/b/isbn/9788575427583-L.jpg',
+        desc: 'A mágica jornada do pastor Santiago em busca de sua lenda pessoal.',
+        summary: 'Este clássico internacional conta a história do jovem pastor Santiago, que parte de sua terra natal na Espanha em direção ao deserto do Egito em busca de um tesouro escondido. No caminho, ele descobre o poder de ouvir o seu coração e a importância de persistir em sua "Lenda Pessoal". Um dos livros mais traduzidos e vendidos do mundo.',
+        prices: [
+          { store: 'Amazon', price: 27.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 31.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 13.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 29.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 40, title: 'Mulheres que Correm com os Lobos', author: 'Clarissa Pinkola Estés', year: 1992,
+        genre: 'Psicologia · Mitos', category: 'Filosofia',
+        badge: 'Essencial', stars: 5, review: 'https://www.goodreads.com/book/show/241823.Women_Who_Run_With_the_Wolves',
+                img: 'https://covers.openlibrary.org/b/isbn/9788532525369-L.jpg',
+        desc: 'Um mergulho fascinante no arquétipo da Mulher Selvagem através de contos e mitos.',
+        summary: 'A analista junguiana Clarissa Pinkola Estés explora a psique feminina através de mitos, lendas populares e contos de fadas de várias culturas. Ela demonstra como a mulher moderna foi desconectada de sua natureza instintiva, criativa e selvagem, e oferece chaves psicológicas para resgatar essa força ancestral e vital.',
+        prices: [
+          { store: 'Amazon', price: 64.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 69.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 39.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 63.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 41, title: 'A Revolução dos Bichos', author: 'George Orwell', year: 1945,
+        genre: 'Sátira Política · Distopia', category: 'Ficção Científica',
+        badge: 'Clássico', stars: 5, review: 'https://www.goodreads.com/book/show/17245.Animal_Farm',
+                img: 'https://covers.openlibrary.org/b/isbn/9788535909555-L.jpg',
+        desc: 'Uma fábula satírica e genial sobre o poder, a corrupção e a opressão.',
+        summary: 'Os animais de uma fazenda rebelam-se contra seu proprietário humano sob a promessa de igualdade e liberdade. Com o tempo, contudo, os porcos assumem a liderança e estabelecem uma nova ditadura totalitária, sob o lema irônico: "Todos os animais são iguais, mas alguns animais são mais iguais do que os outros."',
+        prices: [
+          { store: 'Amazon', price: 16.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 21.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 8.90, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 18.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 42, title: 'A Garota no Trem', author: 'Paula Hawkins', year: 2015,
+        genre: 'Suspense · Thriller', category: 'Ficção',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/22557272-the-girl-on-the-train',
+                img: 'https://covers.openlibrary.org/b/isbn/9788501105325-L.jpg',
+        desc: 'Um thriller psicológico tenso e viciante sobre obsessão e memória.',
+        summary: 'Rachel pega o trem suburbano todas as manhãs e fantasia sobre a vida perfeita de um casal que observa pela janela. Certo dia, ela testemunha algo chocante e, logo em seguida, a mulher desaparece. Tentando desvendar o mistério, Rachel se envolve na investigação policial, mas suas próprias memórias falhas e dependência alcóolica colocam tudo em dúvida.',
+        prices: [
+          { store: 'Amazon', price: 34.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 39.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 15.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 33.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 43, title: 'Como Fazer Amigos e Influenciar Pessoas', author: 'Dale Carnegie', year: 1936,
+        genre: 'Desenvolvimento Pessoal · Comunicação', category: 'Desenvolvimento Pessoal',
+        badge: 'Recomendado', stars: 5, review: 'https://www.goodreads.com/book/show/4865.How_to_Win_Friends_and_Influence_People',
+                img: 'https://covers.openlibrary.org/b/isbn/9788575422397-L.jpg',
+        desc: 'O guia clássico para melhorar suas conexões humanas e habilidades de liderança.',
+        summary: 'Dale Carnegie ensina técnicas práticas e de enorme impacto para lidar com pessoas, fazer com que gostem de você, convencê-las de suas ideias e liderá-las sem causar ressentimento. Um livro transformador que permanece como referência absoluta no mundo corporativo e pessoal.',
+        prices: [
+          { store: 'Amazon', price: 44.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 49.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 24.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 43.50, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 44, title: 'O Código Da Vinci', author: 'Dan Brown', year: 2003,
+        genre: 'Suspense · Ficção Histórica', category: 'Ficção',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/968.The_Da_Vinci_Code',
+                img: 'https://covers.openlibrary.org/b/isbn/9788575420959-L.jpg',
+        desc: 'A eletrizante busca pelo Santo Graal recheada de enigmas históricos e conspirações.',
+        summary: 'Após o assassinato do curador do Louvre, o simbologista Robert Langdon e a criptóloga Sophie Neveu seguem pistas ocultas em obras de Leonardo da Vinci para desvendar um segredo milenar protegido por uma sociedade secreta. Um thriller inteligente e dinâmico que cativou milhões de leitores.',
+        prices: [
+          { store: 'Amazon', price: 37.00, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 42.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 16.50, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 35.80, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 45, title: 'O Diário de Anne Frank', author: 'Anne Frank', year: 1947,
+        genre: 'Biografia · Histórico', category: 'História',
+        badge: 'Essencial', stars: 5, review: 'https://www.goodreads.com/book/show/18115.The_Diary_of_a_Young_Girl',
+                img: 'https://covers.openlibrary.org/b/isbn/9788501044471-L.jpg',
+        desc: 'O emocionante e doloroso relato de uma garota judia escondida durante o nazismo.',
+        summary: 'Anne Frank registra em seu diário o cotidiano do "Anexo Secreto" em Amsterdã, onde ela e sua família permaneceram escondidos por mais de dois anos durante a ocupação nazista. Um testemunho sensível, poético e inestimável sobre a esperança humana em tempos de barbárie.',
+        prices: [
+          { store: 'Amazon', price: 29.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 34.50, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 13.90, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 31.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 46, title: 'Rápido e Devagar: Duas Formas de Pensar', author: 'Daniel Kahneman', year: 2011,
+        genre: 'Psicologia · Economia', category: 'Filosofia',
+        badge: null, stars: 4, review: 'https://www.goodreads.com/book/show/11468377-thinking-fast-and-slow',
+                img: 'https://covers.openlibrary.org/b/isbn/9788539003839-L.jpg',
+        desc: 'O revolucionário estudo sobre os dois sistemas cerebrais que guiam nossas decisões.',
+        summary: 'Vencedor do Nobel de Economia, Daniel Kahneman explica os dois tipos de pensamento: o Sistema 1 (rápido, intuitivo e emocional) e o Sistema 2 (lento, deliberativo e lógico). O autor analisa como nossas escolhas pessoais e profissionais são frequentemente afetadas por vieses cognitivos e falhas de julgamento.',
+        prices: [
+          { store: 'Amazon', price: 69.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 75.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 38.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 67.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 47, title: 'Flores para Algernon', author: 'Daniel Keyes', year: 1959,
+        genre: 'Ficção Científica · Psicológico', category: 'Ficção Científica',
+        badge: 'Emocionante', stars: 5, review: 'https://www.goodreads.com/book/show/36576608-flowers-for-algernon',
+                img: 'https://covers.openlibrary.org/b/isbn/9788575168271-L.jpg',
+        desc: 'A tocante história de um homem deficiente que passa por uma cirurgia cerebral experimental.',
+        summary: 'Charlie Gordon, um homem com grave deficiência intelectual, passa por um procedimento cirúrgico inovador que já triplicou a inteligência de um rato chamado Algernon. À medida que seu QI dispara, superando até mesmo os cientistas que o operaram, Charlie descobre as complexidades e dores das conexões humanas e da consciência.',
+        prices: [
+          { store: 'Amazon', price: 42.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 47.90, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 22.00, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 41.00, url: 'https://www.submarino.com.br' }
+        ]
+      },
+      {
+        id: 48, title: 'Persuasão', author: 'Jane Austen', year: 1817,
+        genre: 'Romance · Clássico', category: 'Romance',
+        badge: null, stars: 5, review: 'https://www.goodreads.com/book/show/2156.Persuasion',
+                img: 'https://covers.openlibrary.org/b/isbn/9788524402685-L.jpg',
+        desc: 'Uma madura e sensível história sobre segundas chances e a força do amor verdadeiro.',
+        summary: 'Anos após ser persuadida por sua família a romper seu noivado com o jovem oficial Frederick Wentworth devido à pobreza dele, Anne Elliot o reencontra rico, condecorado e em busca de uma esposa. Jane Austen explora com sensibilidade o arrependimento, o orgulho social e a constância do afeto feminino.',
+        prices: [
+          { store: 'Amazon', price: 24.90, url: 'https://www.amazon.com.br' },
+          { store: 'Mercado Livre', price: 29.00, url: 'https://www.mercadolivre.com.br' },
+          { store: 'Estante Virtual', price: 11.50, url: 'https://www.estantevirtual.com.br' },
+          { store: 'Submarino', price: 26.50, url: 'https://www.submarino.com.br' }
+        ]
+      }
+    ];
+ 
+    const CATEGORY_ICONS = {
+      'Literatura Brasileira': '🇧🇷',
+      'Filosofia': '🧠',
+      'Ficção Científica': '🚀',
+      'Fantasia': '🧙',
+      'Romance': '💌',
+      'Ficção': '📖',
+      'Aventura': '⚓',
+      'Terror': '🕷️',
+      'Poesia': '✍️',
+      'Realismo Mágico': '🌀',
+      'Desenvolvimento Pessoal': '🌱',
+      'História': '📜',
+      'Finanças': '💰'
+    };
+ 
+    // ── STATE ─────────────────────────────────────────────────────────────────
+    let favorites = JSON.parse(localStorage.getItem('booklibrary-favorites') || '[]');
+    let activeCatFilter = 'all';
+    let currentMaxPrice = 150;
+    let currentSort = 'relevant';
+    let activeStores = ['Amazon', 'Mercado Livre', 'Estante Virtual', 'Submarino'];
+ 
+    // ── TOAST NOTIFICATIONS ───────────────────────────────────────────────────
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      let icon = 'ℹ️';
+      if (type === 'success') icon = '✅';
+      else if (type === 'warning') icon = '⚠️';
+      
+      toast.innerHTML = `
+        <span class="toast-icon">${icon}</span>
+        <div class="toast-content">${message}</div>
+      `;
+      container.appendChild(toast);
+      
+      // Force reflow
+      toast.offsetHeight;
+      
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => {
+          toast.remove();
+        }, 300);
+      }, 4000);
+    }
+ 
+    // ── DYNAMIC PRICES HELPERS ────────────────────────────────────────────────
+    function getLowestPrice(book) {
+      // Find lowest price among currently active stores
+      const validPrices = book.prices.filter(p => activeStores.includes(p.store));
+      if (validPrices.length === 0) return null;
+      return [...validPrices].sort((a, b) => a.price - b.price)[0];
+    }
+ 
+    // ── RENDER CARD ───────────────────────────────────────────────────────────
+    function renderStars(n) {
+      let html = '<div class="stars">';
+      for (let i = 1; i <= 5; i++) html += `<span class="star${i > n ? ' empty' : ''}">★</span>`;
+      return html + '</div>';
+    }
+ 
+    function renderCard(book) {
+      const isFav = favorites.includes(book.id);
+      const bestOffer = getLowestPrice(book);
+      
+      let priceHtml = '';
+      if (bestOffer) {
+        priceHtml = `
+          <div class="book-price-tag">
+            <span class="price-label">Melhor Preço</span>
+            <div class="price-value-wrap">
+              <span class="price-value">R$ ${bestOffer.price.toFixed(2).replace('.', ',')}</span>
+              <span class="price-store">na ${bestOffer.store}</span>
+            </div>
+          </div>`;
+      } else {
+        priceHtml = `
+          <div class="book-price-tag" style="background:var(--btn-sec-bg);border:none;">
+            <span class="price-label">Indisponível</span>
+            <span class="price-store" style="font-size:0.75rem;">Sem lojas ativas</span>
+          </div>`;
+      }
+ 
+      return `
+        <div class="book-card" data-id="${book.id}" onclick="openModal(${book.id})">
+          <div class="book-img-wrap">
+            <img class="book-img" src="${book.img}" alt="${book.title}" loading="lazy"/>
+            ${book.badge ? `<span class="badge">${book.badge}</span>` : ''}
+            <button class="fav-btn${isFav ? ' active' : ''}" data-id="${book.id}" title="${isFav ? 'Remover da minha lista' : 'Adicionar à minha lista'}" onclick="toggleFav(event, ${book.id})">
+              ${isFav ? '♥' : '♡'}
+            </button>
+            <div class="card-overlay">
+              <p class="overlay-desc">${book.desc}</p>
+              <button class="overlay-btn" onclick="openModal(${book.id})">${bestOffer ? `Comprar na ${bestOffer.store} →` : 'Comparar Preços →'}</button>
+            </div>
+          </div>
+          <div class="book-info">
+            <div class="book-genre">${book.genre}</div>
+            <div class="book-title">${book.title}</div>
+            <div class="book-author">${book.author}</div>
+            ${priceHtml}
+            ${renderStars(book.stars)}
+          </div>
+        </div>`;
+    }
+ 
+    // ── FAVORITE LOGIC ────────────────────────────────────────────────────────
+    function toggleFav(e, id) {
+      e.stopPropagation();
+      const btn = e.currentTarget;
+      const idx = favorites.indexOf(id);
+      const book = BOOKS.find(b => b.id === id);
+      
+      if (idx === -1) { 
+        favorites.push(id); 
+        showToast(`"${book.title}" adicionado à sua lista de monitoramento!`, 'success');
+      } else { 
+        favorites.splice(idx, 1); 
+        showToast(`"${book.title}" removido de sua lista.`, 'info');
+      }
+      localStorage.setItem('booklibrary-favorites', JSON.stringify(favorites));
+      updateAllFavBtns(id);
+      updateFavCount();
+      btn.classList.add('pop-anim');
+      setTimeout(() => btn.classList.remove('pop-anim'), 350);
+      if (document.getElementById('page-mylist').classList.contains('active')) renderMyList();
+    }
+ 
+    function updateAllFavBtns(id) {
+      const isFav = favorites.includes(id);
+      document.querySelectorAll(`.fav-btn[data-id="${id}"]`).forEach(btn => {
+        btn.classList.toggle('active', isFav);
+        btn.innerHTML = isFav ? '♥' : '♡';
+        btn.title = isFav ? 'Remover da minha lista' : 'Adicionar à minha lista';
+      });
+    }
+ 
+    function updateFavCount() {
+      const el = document.getElementById('fav-count');
+      el.textContent = favorites.length;
+      el.dataset.count = favorites.length;
+      el.classList.add('pop');
+      setTimeout(() => el.classList.remove('pop'), 300);
+    }
+ 
+    // ── FILTER & SORT LOGIC ───────────────────────────────────────────────────
+    function updatePriceRangeLabel(val) {
+      currentMaxPrice = parseFloat(val);
+      document.getElementById('price-range-val').textContent = `Até R$ ${val}`;
+    }
+ 
+    function applyFilters() {
+      // Get selected stores from checkboxes
+      const checkboxes = document.querySelectorAll('.store-checkbox');
+      activeStores = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+ 
+      renderHome();
+      renderSidebarCategories();
+    }
+ 
+    function filterSidebarCategory(cat) {
+      activeCatFilter = cat;
+      renderHome();
+      renderSidebarCategories();
+    }
+ 
+    function handleSort(val) {
+      currentSort = val;
+      renderHome();
+    }
+ 
+    function renderSidebarCategories() {
+      const cats = [...new Set(BOOKS.map(b => b.category))].sort();
+      const sidebarCatEl = document.getElementById('sidebar-categories');
+      
+      let allCount = 0;
+      const catCounts = {};
+      
+      BOOKS.forEach(b => {
+        const bestOffer = getLowestPrice(b);
+        if (!bestOffer) return; // Ignore if no stores available
+        if (bestOffer.price > currentMaxPrice) return; // Ignore if out of budget
+        
+        allCount++;
+        catCounts[b.category] = (catCounts[b.category] || 0) + 1;
+      });
+ 
+      let html = `<button class="filter-opt-btn${activeCatFilter === 'all' ? ' active' : ''}" onclick="filterSidebarCategory('all')">
+        <span>📚 Todas</span>
+        <span class="count">${allCount}</span>
+      </button>`;
+      
+      cats.forEach(c => {
+        const count = catCounts[c] || 0;
+        html += `<button class="filter-opt-btn${activeCatFilter === c ? ' active' : ''}" onclick="filterSidebarCategory('${c}')">
+          <span>${CATEGORY_ICONS[c] || '📖'} ${c}</span>
+          <span class="count">${count}</span>
+        </button>`;
+      });
+ 
+      sidebarCatEl.innerHTML = html;
+    }
+ 
+    // ── PAGE: HOME ────────────────────────────────────────────────────────────
+    function renderHome() {
+      // 1. Apply category, store, and price filters
+      let filtered = BOOKS.filter(b => {
+        // Check category
+        if (activeCatFilter !== 'all' && b.category !== activeCatFilter) return false;
+        
+        // Check stores and price
+        const bestOffer = getLowestPrice(b);
+        if (!bestOffer) return false; // No selected stores carry it
+        if (bestOffer.price > currentMaxPrice) return false; // Out of budget range
+        
+        return true;
+      });
+ 
+      // 2. Apply sorting
+      if (currentSort === 'price-asc') {
+        filtered.sort((a, b) => (getLowestPrice(a)?.price || 999) - (getLowestPrice(b)?.price || 999));
+      } else if (currentSort === 'price-desc') {
+        filtered.sort((a, b) => (getLowestPrice(b)?.price || 0) - (getLowestPrice(a)?.price || 0));
+      } else if (currentSort === 'stars-desc') {
+        filtered.sort((a, b) => b.stars - a.stars);
+      } else if (currentSort === 'title-asc') {
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+      } else {
+        // default relevant sorting (by id)
+        filtered.sort((a, b) => a.id - b.id);
+      }
+ 
+      const grid = document.getElementById('home-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 4rem 2rem; color: var(--muted);">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🔎</div>
+            <h3 style="font-family:'Playfair Display',serif; color:var(--text); margin-bottom: 0.5rem;">Nenhum livro encontrado</h3>
+            <p>Tente ajustar os filtros, aumentar a faixa de preço ou ativar mais lojas.</p>
+          </div>`;
+      } else {
+        grid.innerHTML = filtered.map(renderCard).join('');
+      }
+    }
+ 
+    // ── PAGE: CATEGORIES ──────────────────────────────────────────────────────
+    function renderCategories() {
+      const cats = [...new Set(BOOKS.map(b => b.category))].sort();
+ 
+      // filters
+      const filtersEl = document.getElementById('cat-filters');
+      filtersEl.innerHTML = `<button class="cat-filter-btn${activeCatFilter === 'all' ? ' active' : ''}" onclick="filterCategoryPage('all')">Todas</button>`
+        + cats.map(c => `<button class="cat-filter-btn${activeCatFilter === c ? ' active' : ''}" onclick="filterCategoryPage('${c}')">${CATEGORY_ICONS[c] || '📚'} ${c}</button>`).join('');
+ 
+      // blocks
+      const contentEl = document.getElementById('categories-content');
+      contentEl.innerHTML = cats.map(cat => {
+        const books = BOOKS.filter(b => b.category === cat);
+        const hidden = activeCatFilter !== 'all' && activeCatFilter !== cat ? 'hidden' : '';
+        return `
+          <div class="category-block ${hidden}" data-cat="${cat}">
+            <div class="category-label">
+              <span class="cat-icon">${CATEGORY_ICONS[cat] || '📚'}</span>
+              <h3>${cat}</h3>
+            </div>
+            <div class="books-grid">${books.map(renderCard).join('')}</div>
+          </div>`;
+      }).join('');
+    }
+ 
+    function filterCategoryPage(cat) {
+      activeCatFilter = cat;
+      renderCategories();
+    }
+ 
+    // ── PAGE: POPULAR ─────────────────────────────────────────────────────────
+    function renderPopular() {
+      const sorted = [...BOOKS].sort((a, b) => b.stars - a.stars);
+      document.getElementById('popular-grid').innerHTML = sorted.map(renderCard).join('');
+    }
+ 
+    // ── PAGE: MY LIST ─────────────────────────────────────────────────────────
+    function renderMyList() {
+      const el = document.getElementById('mylist-content');
+      const favBooks = BOOKS.filter(b => favorites.includes(b.id));
+      if (favBooks.length === 0) {
+        el.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">❤️</div>
+            <h3>Sua lista está vazia</h3>
+            <p>Monitore preços! Clique no ♡ em qualquer livro para adicioná-lo à sua lista de interesse.</p>
+            <button class="btn-primary" style="background:var(--accent2); color:#fff;" onclick="showPage('home')">▶ Explorar Livros</button>
+          </div>`;
+      } else {
+        el.innerHTML = `<div class="books-grid">${favBooks.map(renderCard).join('')}</div>`;
+      }
+    }
+ 
+    // ── DYNAMIC SVG PRICE HISTORY CHART ───────────────────────────────────────
+    function generatePriceHistoryChart(book) {
+      const validPrices = book.prices;
+      const minPrice = Math.min(...validPrices.map(p => p.price));
+      const avgPrice = validPrices.reduce((sum, p) => sum + p.price, 0) / validPrices.length;
+      
+      // Simulate historical prices over the past 3 months based on average
+      const p1 = avgPrice * 1.14;
+      const p2 = avgPrice * 1.05;
+      const p3 = avgPrice * 0.94;
+      const p4 = avgPrice * 1.06;
+      const p5 = minPrice; // best current price
+      
+      const history = [p1, p2, p3, p4, p5];
+      const xCoords = [40, 120, 200, 280, 360];
+      
+      const hMin = Math.min(...history) * 0.85;
+      const hMax = Math.max(...history) * 1.15;
+      
+      const mapY = (price) => {
+        return 95 - ((price - hMin) / (hMax - hMin)) * 70;
+      };
+      
+      const points = history.map((p, i) => ({ x: xCoords[i], y: mapY(p), price: p }));
+      
+      // SVG Cubic Bezier line
+      const pathD = `M ${points[0].x} ${points[0].y} ` + 
+                    `C 80 ${points[0].y + (points[1].y - points[0].y)/2}, 85 ${points[1].y - (points[1].y - points[0].y)/2}, ${points[1].x} ${points[1].y} ` +
+                    `C 160 ${points[1].y + (points[2].y - points[1].y)/2}, 165 ${points[2].y - (points[2].y - points[1].y)/2}, ${points[2].x} ${points[2].y} ` +
+                    `C 240 ${points[2].y + (points[3].y - points[2].y)/2}, 245 ${points[3].y - (points[3].y - points[2].y)/2}, ${points[3].x} ${points[3].y} ` +
+                    `C 320 ${points[3].y + (points[4].y - points[3].y)/2}, 325 ${points[4].y - (points[4].y - points[3].y)/2}, ${points[4].x} ${points[4].y}`;
+ 
+      // Gradient fill coordinates
+      const areaD = `${pathD} L ${points[4].x} 105 L ${points[0].x} 105 Z`;
+      
+      const gridLines = [25, 50, 75, 100].map(y => `
+        <line x1="30" y1="${y}" x2="370" y2="${y}" stroke="var(--border-color)" stroke-dasharray="3,3" />
+      `).join('');
+      
+      const circles = points.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="4" fill="var(--accent2)" stroke="var(--surface)" stroke-width="2" />
+        <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="8.5" fill="var(--text)" font-weight="700">R$ ${p.price.toFixed(0)}</text>
+      `).join('');
+      
+      const months = ['Março', 'Abril', 'Maio', 'Junho', 'Hoje'];
+      const labels = points.map((p, i) => `
+        <text x="${p.x}" y="122" text-anchor="middle" font-size="8.5" fill="var(--muted)" font-weight="500">${months[i]}</text>
+      `).join('');
+      
+      return `
+        <svg viewBox="0 0 400 135" class="chart-svg">
+          <defs>
+            <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent2)" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="var(--accent2)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path d="${areaD}" fill="url(#chart-grad)" />
+          <path d="${pathD}" fill="none" stroke="var(--accent2)" stroke-width="3" stroke-linecap="round" />
+          ${circles}
+          ${labels}
+        </svg>
+      `;
+    }
+ 
+    // ── MODAL ─────────────────────────────────────────────────────────────────
+    let currentOpenedBookId = null;
+ 
+    function openModal(id) {
+      const book = BOOKS.find(b => b.id === id);
+      if (!book) return;
+      currentOpenedBookId = id;
+ 
+      document.getElementById('modal-img').src = book.img;
+      document.getElementById('modal-img').alt = book.title;
+      document.getElementById('modal-genre').textContent = book.genre;
+      document.getElementById('modal-title').textContent = book.title;
+      document.getElementById('modal-author').textContent = book.author;
+      document.getElementById('modal-year').textContent = book.year < 0 ? `${Math.abs(book.year)} a.C.` : book.year;
+      document.getElementById('modal-summary').textContent = book.summary;
+ 
+      // badge
+      const badgeWrap = document.getElementById('modal-badge-wrap');
+      badgeWrap.innerHTML = book.badge ? `<div class="modal-badge">${book.badge}</div>` : '';
+ 
+      // stars
+      let starsHtml = '<div class="stars">';
+      for (let i = 1; i <= 5; i++) starsHtml += `<span class="star${i > book.stars ? ' empty' : ''}">★</span>`;
+      starsHtml += '</div>';
+      document.getElementById('modal-stars').innerHTML = starsHtml;
+ 
+      // dynamic comparison list (sorted by price ascending)
+      const sortedOffers = [...book.prices].sort((a, b) => a.price - b.price);
+      const priceListEl = document.getElementById('modal-prices');
+      
+      let priceRowsHtml = '';
+      sortedOffers.forEach((offer, i) => {
+        const isCheapest = i === 0;
+        const status = isCheapest ? 'Melhor Oferta · Pronta Entrega' : 'Pronta Entrega';
+        const rawText = isCheapest ? '✨ Melhor Preço' : offer.store;
+        
+        priceRowsHtml += `
+          <div class="modal-price-row${isCheapest ? ' cheapest' : ''}">
+            <div class="store-info">
+              <span class="store-logo-badge">${rawText}</span>
+              <span class="store-status">${status}</span>
+            </div>
+            <div class="store-price-action">
+              <span class="store-price">R$ ${offer.price.toFixed(2).replace('.', ',')}</span>
+              <button class="store-btn" onclick="goToStore('${offer.store}', ${offer.price})">Comprar na ${offer.store} ↗</button>
+            </div>
+          </div>`;
+      });
+      priceListEl.innerHTML = priceRowsHtml;
+ 
+      // Pre-fill target price alert with slightly lower price than current lowest (e.g. 10% lower)
+      const minPrice = sortedOffers[0].price;
+      document.getElementById('alert-price').value = (minPrice * 0.9).toFixed(2);
+      document.getElementById('alert-email').value = '';
+ 
+      // Price history chart
+      const chartEl = document.getElementById('modal-chart-container');
+      chartEl.innerHTML = generatePriceHistoryChart(book);
+ 
+      // actions
+      const isFav = favorites.includes(book.id);
+      document.getElementById('modal-actions').innerHTML = `
+        <a href="${book.review}" target="_blank" class="store-btn" style="background:var(--btn-sec-bg); border:1px solid var(--btn-sec-border); color:var(--text); text-decoration:none;">⭐ Ver no Goodreads</a>
+        <button class="modal-fav-btn${isFav ? ' active' : ''}" id="modal-fav-btn" onclick="toggleFavModal(event, ${book.id})">
+          ${isFav ? '♥ Monitorando' : '♡ Monitorar Preço'}
+        </button>`;
+ 
+      document.getElementById('modal-backdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+ 
+    function goToStore(store, price) {
+      showToast(`Redirecionando você para a <strong>${store}</strong> com a oferta de <strong>R$ ${price.toFixed(2).replace('.', ',')}</strong>!`, 'success');
+    }
+ 
+    function handleCreateAlert(e) {
+      e.preventDefault();
+      const email = document.getElementById('alert-email').value;
+      const targetPrice = parseFloat(document.getElementById('alert-price').value);
+      const book = BOOKS.find(b => b.id === currentOpenedBookId);
+      
+      showToast(`Alerta de preço configurado! Avisaremos <strong>${email}</strong> quando o valor de <strong>"${book.title}"</strong> cair para <strong>R$ ${targetPrice.toFixed(2).replace('.', ',')}</strong>.`, 'success');
+      
+      document.getElementById('alert-email').value = '';
+    }
+ 
+    function toggleFavModal(e, id) {
+      e.stopPropagation();
+      toggleFav(e, id);
+      // update modal fav button text
+      const isFav = favorites.includes(id);
+      const btn = document.getElementById('modal-fav-btn');
+      if (btn) {
+        btn.classList.toggle('active', isFav);
+        btn.innerHTML = isFav ? '♥ Monitorando' : '♡ Monitorar Preço';
+      }
+    }
+ 
+    function closeModalDirect() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+      document.body.style.overflow = '';
+      currentOpenedBookId = null;
+    }
+ 
+    function closeModal(e) {
+      if (e.target === document.getElementById('modal-backdrop')) closeModalDirect();
+    }
+ 
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModalDirect();
+    });
+ 
+    // ── PAGE ROUTER ───────────────────────────────────────────────────────────
+    const PAGES = { home: 'page-home', categories: 'page-categories', popular: 'page-popular', mylist: 'page-mylist', search: 'page-search' };
+    const NAV_IDS = { home: 'nav-home', categories: 'nav-categories', popular: 'nav-popular', mylist: 'nav-mylist' };
+ 
+    function showPage(name) {
+      Object.values(PAGES).forEach(id => document.getElementById(id).classList.remove('active'));
+      Object.values(NAV_IDS).forEach(id => document.getElementById(id).classList.remove('active'));
+      
+      document.getElementById(PAGES[name]).classList.add('active');
+      if (NAV_IDS[name]) document.getElementById(NAV_IDS[name]).classList.add('active');
+      window.scrollTo(0, 0);
+      
+      if (name === 'home') {
+        renderHome();
+        renderSidebarCategories();
+      }
+      if (name === 'categories') renderCategories();
+      if (name === 'popular') renderPopular();
+      if (name === 'mylist') renderMyList();
+    }
+ 
+    // ── SEARCH ────────────────────────────────────────────────────────────────
+    let searchTimeout = null;
+ 
+    function handleSearch(value) {
+      const clearBtn = document.getElementById('search-clear');
+      clearBtn.classList.toggle('visible', value.length > 0);
+ 
+      clearTimeout(searchTimeout);
+      if (value.trim().length === 0) {
+        showPage('home');
+        return;
+      }
+      searchTimeout = setTimeout(() => runSearch(value.trim()), 200);
+    }
+ 
+    function handleHeroSearch(value) {
+      // Sync hero search with header search
+      const headerInput = document.getElementById('search-input');
+      headerInput.value = value;
+      handleSearch(value);
+    }
+ 
+    function triggerHeroSearch() {
+      const input = document.getElementById('hero-search-input');
+      if (input.value.trim().length > 0) {
+        runSearch(input.value.trim());
+      }
+    }
+ 
+    function quickSearch(query) {
+      const input = document.getElementById('hero-search-input');
+      const headerInput = document.getElementById('search-input');
+      input.value = query;
+      headerInput.value = query;
+      document.getElementById('search-clear').classList.add('visible');
+      runSearch(query);
+    }
+ 
+    function runSearch(query) {
+      const q = query.toLowerCase();
+      const results = BOOKS.filter(b =>
+        b.title.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        b.category.toLowerCase().includes(q)
+      );
+ 
+      document.getElementById('search-term-display').textContent = `"${query}"`;
+      const count = results.length;
+      document.getElementById('search-result-count').textContent =
+        count === 0 ? 'Nenhum resultado encontrado' :
+        count === 1 ? '1 livro encontrado' :
+        `${count} livros encontrados`;
+ 
+      const grid = document.getElementById('search-results-grid');
+      if (results.length === 0) {
+        grid.innerHTML = `
+          <div class="search-no-results">
+            <div class="empty-icon">🔍</div>
+            <h3>Nenhum resultado para "${query}"</h3>
+            <p>Tente buscar por outro título, autor ou gênero literário.</p>
+          </div>`;
+      } else {
+        grid.innerHTML = `<div class="books-grid">${results.map(renderCard).join('')}</div>`;
+      }
+ 
+      showPage('search');
+    }
+ 
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      const heroInput = document.getElementById('hero-search-input');
+      input.value = '';
+      heroInput.value = '';
+      document.getElementById('search-clear').classList.remove('visible');
+      showPage('home');
+      heroInput.focus();
+    }
+ 
+    // Keyboard shortcut: Escape clears search
+    document.getElementById('search-input').addEventListener('keydown', e => {
+      if (e.key === 'Escape') clearSearch();
+    });
+ 
+    // ── THEME ─────────────────────────────────────────────────────────────────
+    const themeToggle = document.getElementById('theme-toggle');
+    if (localStorage.getItem('booklibrary-theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('booklibrary-theme', 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('booklibrary-theme', 'dark');
+      }
+      // Re-render chart if open to match theme variables cleanly
+      if (currentOpenedBookId) {
+        const book = BOOKS.find(b => b.id === currentOpenedBookId);
+        document.getElementById('modal-chart-container').innerHTML = generatePriceHistoryChart(book);
+      }
+    });
+ 
+    // ── INIT ──────────────────────────────────────────────────────────────────
+    renderHome();
+    renderSidebarCategories();
+    updateFavCount();
+  </script>
+</body>
+</html>
